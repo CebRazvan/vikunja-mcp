@@ -108,6 +108,11 @@ from the updated `Dockerfile` and restarts the service.
 
 ## Troubleshooting
 
+**Deploy fails: `required variable MCP_AUTH_TOKEN is missing a value`** →
+You have not set `MCP_AUTH_TOKEN` in the Environment tab. The compose file
+requires it so the `/mcp` endpoint is never exposed without authentication.
+Generate one with `openssl rand -hex 32`, add it, and redeploy.
+
 **Deploy fails during `npm run build`** → A TypeScript error in `src/`. Build
 locally with `docker build -t vikunja-mcp:test .` to see the full output.
 

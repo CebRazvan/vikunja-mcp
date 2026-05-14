@@ -8,7 +8,7 @@ services:
       # Required — set these in the Dokploy Environment UI.
       VIKUNJA_URL: ${VIKUNJA_URL}
       VIKUNJA_TOKEN: ${VIKUNJA_TOKEN}
-      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:?set MCP_AUTH_TOKEN in the Dokploy Environment UI}
       # Pinned to match the exposed port and healthcheck below.
       PORT: 3000
       # Optional calendar integration — leave empty if unused.

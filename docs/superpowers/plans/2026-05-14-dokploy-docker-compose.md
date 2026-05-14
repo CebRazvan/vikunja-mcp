@@ -170,7 +170,7 @@ services:
     expose:
       - "3000"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -185,6 +185,12 @@ networks:
   dokploy-network:
     external: true
 ```
+
+> The healthcheck targets `127.0.0.1`, not `localhost`. On `node:22-alpine`
+> (musl libc + BusyBox `wget`), `localhost` can resolve to `::1` first, but the
+> app binds IPv4-only `0.0.0.0` (`src/index.ts`) — so `localhost` makes the
+> healthcheck fail with connection refused. `127.0.0.1` is host-independent and
+> correct.
 
 - [ ] **Step 2: Verify the compose file parses**
 

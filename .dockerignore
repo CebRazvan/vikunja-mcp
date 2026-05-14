@@ -1,0 +1,17 @@
+# Rebuilt inside the image — never copy from host
+node_modules
+build
+
+# Local environment & secrets
+.env
+.env.*
+
+# VCS & editor state
+.git
+.gitignore
+.idea
+
+# Sourcemaps and docs not needed at runtime
+*.js.map
+docs
+*.md

@@ -161,7 +161,7 @@ services:
       # Required — set these in the Dokploy Environment UI.
       VIKUNJA_URL: ${VIKUNJA_URL}
       VIKUNJA_TOKEN: ${VIKUNJA_TOKEN}
-      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:?set MCP_AUTH_TOKEN in the Dokploy Environment UI}
       # Pinned to match the exposed port and healthcheck below.
       PORT: 3000
       # Optional calendar integration — leave empty if unused.
@@ -192,11 +192,18 @@ networks:
 > healthcheck fail with connection refused. `127.0.0.1` is host-independent and
 > correct.
 
+> `MCP_AUTH_TOKEN` uses the `${VAR:?message}` form, not a plain `${VAR}`. The
+> project owner decided the token is required; the app itself treats an empty
+> token as "auth disabled", so a plain `${VAR}` would let a forgotten token
+> silently expose `/mcp`. `:?` makes `docker compose` fail loudly instead.
+> `VIKUNJA_URL`/`VIKUNJA_TOKEN` need no `:?` — the app already exits on startup
+> if they are unset, which surfaces visibly as an unhealthy container.
+
 - [ ] **Step 2: Verify the compose file parses**
 
 Run: `docker compose config`
 
-Expected: the fully-resolved configuration is printed. Warnings such as `The "VIKUNJA_URL" variable is not set. Defaulting to a blank string.` are **expected** here (the real values live in the Dokploy Environment UI) and do not indicate a problem. There must be no YAML or schema **errors**.
+Expected with no `.env` present: Compose **errors** (non-zero exit) with `required variable MCP_AUTH_TOKEN is missing a value: set MCP_AUTH_TOKEN in the Dokploy Environment UI` — this is the intended `:?` enforcement, not a problem. To see a successful parse, create the temporary `.env` from Step 3 first, then re-run; warnings about other unset variables are harmless, but there must be no YAML or schema **errors**.
 
 - [ ] **Step 3: Verify Compose can build and run the service end-to-end**
 
@@ -365,6 +372,11 @@ When you push new code, click **Redeploy** in Dokploy. It rebuilds the image
 from the updated `Dockerfile` and restarts the service.
 
 ## Troubleshooting
+
+**Deploy fails: `required variable MCP_AUTH_TOKEN is missing a value`** →
+You have not set `MCP_AUTH_TOKEN` in the Environment tab. The compose file
+requires it so the `/mcp` endpoint is never exposed without authentication.
+Generate one with `openssl rand -hex 32`, add it, and redeploy.
 
 **Deploy fails during `npm run build`** → A TypeScript error in `src/`. Build
 locally with `docker build -t vikunja-mcp:test .` to see the full output.

@@ -99,7 +99,7 @@ Short deployment walkthrough mirroring the existing `DEPLOY-UBERSPACE.md`:
 |---|---|---|
 | `VIKUNJA_URL` | Yes | Base URL of the Vikunja instance, no trailing slash. |
 | `VIKUNJA_TOKEN` | Yes | Vikunja API token. |
-| `MCP_AUTH_TOKEN` | Yes | Shared secret protecting `/mcp`. Required by decision above. |
+| `MCP_AUTH_TOKEN` | Yes | Shared secret protecting `/mcp`. Required by decision above. The compose file uses `${MCP_AUTH_TOKEN:?...}` so `docker compose` fails loudly if it is unset — the app treats an empty token as "auth disabled", so a plain `${VAR}` would silently expose `/mcp`. |
 | `PORT` | No | Defaults to `3000`; the compose file pins `3000`. |
 | `CALENDAR_ICS_URLS` | No | Comma-separated webcal/https iCal URLs. Works in-container as-is. |
 | `CALENDAR_ICS_FILES` | No | Comma-separated local `.ics` paths. Would need a mounted volume to work in a container — documented as a caveat, no volume added by default. |
@@ -116,7 +116,10 @@ these variables.
 - **Restart:** `restart: unless-stopped` recovers the container from crashes.
 - **Missing required config:** `index.ts` already exits with a clear error if
   `VIKUNJA_URL` / `VIKUNJA_TOKEN` are absent; the container will then fail its
-  healthcheck and Dokploy will show it as unhealthy.
+  healthcheck and Dokploy will show it as unhealthy. `MCP_AUTH_TOKEN` is guarded
+  one level earlier — the `${MCP_AUTH_TOKEN:?...}` form makes `docker compose`
+  fail before the container is even built, so a forgotten token can never
+  silently leave `/mcp` unauthenticated.
 
 ## Testing / verification
 

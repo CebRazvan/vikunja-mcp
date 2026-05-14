@@ -59,7 +59,8 @@ https://your-server.example.com/mcp?token=<MCP_AUTH_TOKEN>
 ```
 
 See [DEPLOY-UBERSPACE.md](./DEPLOY-UBERSPACE.md) for a full deployment
-walkthrough on Uberspace.
+walkthrough on Uberspace, or [DEPLOY-DOKPLOY.md](./DEPLOY-DOKPLOY.md) to
+deploy with Docker Compose on Dokploy.
 
 ## Configuration
 

@@ -83,7 +83,7 @@ Click **Deploy**. Dokploy clones the repo, builds the image from the
 
 ```bash
 curl https://your-domain.example.com/health
-# Should return: {"status":"ok","server":"vikunja-mcp","version":"1.2.1"}
+# Should return something like: {"status":"ok","server":"vikunja-mcp","version":"..."}
 ```
 
 In the Dokploy UI the service should show as **healthy** (the compose file

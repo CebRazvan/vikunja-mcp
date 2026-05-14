@@ -1,0 +1,33 @@
+services:
+  vikunja-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # Required — set these in the Dokploy Environment UI.
+      VIKUNJA_URL: ${VIKUNJA_URL}
+      VIKUNJA_TOKEN: ${VIKUNJA_TOKEN}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN}
+      # Pinned to match the exposed port and healthcheck below.
+      PORT: 3000
+      # Optional calendar integration — leave empty if unused.
+      CALENDAR_ICS_URLS: ${CALENDAR_ICS_URLS:-}
+      CALENDAR_ICS_FILES: ${CALENDAR_ICS_FILES:-}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - dokploy-network
+
+# Dokploy creates this network on install. Traefik uses it to route
+# traffic to the container. It is declared external so Compose joins
+# the existing network instead of creating a new one.
+networks:
+  dokploy-network:
+    external: true
